@@ -1,29 +1,33 @@
-"""Dispatch from a smart fridge that has seen one 'glass of water' too many."""
+#!/usr/bin/env python3
+"""What the smart fridge is really judging at 2 a.m."""
+from pathlib import Path
 
-import os
+FRIDGE_VERDICT = (
+    "At 2 a.m. my smart fridge doesn't judge the cheese — it judges that "
+    "I called it 'meal prep' while eating it over the sink in the dark."
+)
+LIMIT = 160
 
-visit_count = "fourth"
-clock_reading = "2:07 a.m."
-alibi = "'water'"
-endangered_dish = "leftover lasagna"
+def validate_verdict(line):
+    if len(line) > LIMIT:
+        raise ValueError(f"verdict runs {len(line)} chars, limit is {LIMIT}")
+    if line.count("\n") or line.count("\r"):
+        raise ValueError("verdict must stay on a single line")
+    if "\t" in line or any(ord(c) < 32 for c in line):
+        raise ValueError("tabs and control characters are not welcome")
+    if "fridge" not in line:
+        raise ValueError("the fridge must appear in its own verdict")
+    if "2 a.m." not in line:
+        raise ValueError("judgement only happens at 2 a.m.")
+    if "  " in line:
+        raise ValueError("double spaces look guilty")
 
-
-def group_chat_alert() -> str:
-    # The fridge reports like a concerned relative, not an appliance.
-    return (
-        f"Family update, {clock_reading}: this is his {visit_count} visit for {alibi} — "
-        f"the {endangered_dish} has requested witness protection."
-    )
-
-
-def deliver(message: str) -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-        handle.write(message)
-    print(message)
-
+def emit(line):
+    validate_verdict(line)
+    dest = Path("/output/entry.txt") if Path("/output").exists() else Path.cwd() / "entry.txt"
+    dest.write_text(line, encoding="utf-8")
+    print(line)
+    print(len(line))
 
 if __name__ == "__main__":
-    alert = group_chat_alert()
-    assert len(alert) <= 160 and "fourth visit" in alert and alert.endswith("protection.")
-    deliver(alert)
+    emit(FRIDGE_VERDICT)
