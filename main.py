@@ -3,7 +3,7 @@
 from pathlib import Path
 
 FRIDGE_VERDICT = (
-    "At 2 a.m. my smart fridge doesn't judge the cheese — it judges that "
+    "At 2 a.m. my smart fridge doesn't judge the cheese \u2014 it judges that "
     "I called it 'meal prep' while eating it over the sink in the dark."
 )
 LIMIT = 160
